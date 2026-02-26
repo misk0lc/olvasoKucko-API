@@ -2,49 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\Loan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class LoanController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        return response()->json(Loan::with('book')->get(),200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            "book_id" => "required|exists:books,id",
+            "borrower_name" => "required|string",
+            // "borrowed_at" => "required|date",
+            // "returned_at" => "nullable|date|after_or_equal:borrowed_at"
+        ]);
+        $book = Book::findOrFail($validated['book_id']);
+        if($book->available_copies < 1){
+            return response()->json(["message" => "Nincs elérhető példány."],400);
+        }
+        $loan = Loan::create($validated);
+        $book->decrement('available_copies');
+        return response()->json($loan,201);
+        
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Loan $loan)
+    public function update($id)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Loan $loan)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Loan $loan)
-    {
-        //
+        $loan = Loan::find($id);
+        if ($loan->returned_at != null ) {
+            return response()->json(["message" => "A kölcsönzés már vissza lett adva."], 400);
+        }
+        $loan->update(["returned_at" => now()]);
+        $loan->book->increment('available_copies');
+        return response()->json(["message" => "A kölcsönzés sikeresen vissza lett adva."], 200);
     }
 }

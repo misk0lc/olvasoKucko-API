@@ -16,38 +16,14 @@ class BookController extends Controller
         return response()->json(Book::all(),200);
     }
 
-    
-     
-      
     //GET /api/books/{query} – Listázza a query-nek megfelelő íróval vagy címmel rendelkező könyveket!
      
     public function search($query)
     {
         $books = Book::where('title', 'like',"%$query%")->orWhere('author','like',"%$query%")->get();
-
+        return response()->json($books(),200);
     }
 
-     
-    //POST /api/loans – Új kölcsönzés rögzítése (csak ha van elérhető példány).
-     
-    public function show(Book $book)
-    {
-        //
-    }
+    // SELECT * FROM books WHERE title LIKE "%$query%" OR author LIKE "%$query%";
 
-   
-    //PUT /api/loans/{id}/return – Kölcsönzés visszavétele (a könyv példányszámát növeli).
-    
-    public function update(Request $request, Book $book)
-    {
-        //
-    }
-
-    
-    //GET /api/loans – Listázza az aktív és lezárt kölcsönzéseket.
-    
-    public function destroy(Book $book)
-    {
-        //
-    }
 }
